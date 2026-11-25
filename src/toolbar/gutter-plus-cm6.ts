@@ -1,5 +1,5 @@
 import { MapMode, Prec } from "@codemirror/state";
-import { BlockType, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { Notice, setIcon, type App, type TFile } from "obsidian";
 import { editorFile, editorLineElement, isLivePreview, protectedLine } from "../editor-context";
 import type { FeishuSettings } from "../settings";
@@ -21,13 +21,21 @@ interface MenuState {
   note: TFile;
 }
 
+interface PlusPlacement extends MenuAnchor {
+  position: number;
+  gutter: { right: number; top: number; bottom: number };
+}
+
+const plusSize = 24;
+const gutterGap = 8;
+
 class GutterToolbar {
   private readonly document: Document;
   private readonly window: Window;
   private readonly plus: HTMLButtonElement;
   private hovered: number | null = null;
   private overPlus = false;
-  private plusTarget: number | null = null;
+  private plusPlacement: PlusPlacement | null = null;
   private menuState: MenuState | null = null;
   private readonly imports = new Set<PendingImport>();
 
@@ -49,23 +57,18 @@ class GutterToolbar {
     setIcon(this.plus, "plus");
     this.document.body.append(this.plus);
 
-    view.dom.addEventListener("pointermove", this.onPointerMove);
-    view.dom.addEventListener("pointerleave", this.onPointerLeave);
+    this.document.addEventListener("pointermove", this.onPointerMove, { capture: true, passive: true });
+    this.document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
     view.scrollDOM.addEventListener("scroll", this.onScroll, { passive: true });
     this.window.addEventListener("resize", this.measure);
     this.plus.addEventListener("mousedown", event => event.preventDefault());
     this.plus.addEventListener("click", this.onPlusClick);
-    this.plus.addEventListener("pointerenter", () => { this.overPlus = true; });
-    this.plus.addEventListener("pointerleave", () => {
-      this.overPlus = false;
-      this.hovered = null;
-      this.measure();
-    });
     this.measure();
   }
 
   update(update: ViewUpdate): void {
     const note = editorFile(update.state);
+    const noteChanged = note !== editorFile(update.startState);
     const live = isLivePreview(update.state);
     if (update.docChanged) {
       if (this.hovered !== null) {
@@ -85,9 +88,12 @@ class GutterToolbar {
     if (this.menuState && (!live || this.menuState.note !== note || update.docChanged)) {
       this.close(live && this.menuState.note === note);
     }
-    if (!live) this.hovered = null;
+    if (!live || noteChanged) {
+      this.hovered = null;
+      this.overPlus = false;
+    }
     if (update.docChanged || update.selectionSet || update.focusChanged || update.geometryChanged ||
-        update.viewportChanged || live !== isLivePreview(update.startState)) {
+        update.viewportChanged || noteChanged || live !== isLivePreview(update.startState)) {
       this.measure();
     }
   }
@@ -95,8 +101,8 @@ class GutterToolbar {
   destroy(): void {
     this.close(false);
     for (const pending of this.imports) pending.abort.abort();
-    this.view.dom.removeEventListener("pointermove", this.onPointerMove);
-    this.view.dom.removeEventListener("pointerleave", this.onPointerLeave);
+    this.document.removeEventListener("pointermove", this.onPointerMove, true);
+    this.document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
     this.window.removeEventListener("resize", this.measure);
     this.plus.remove();
@@ -127,31 +133,42 @@ class GutterToolbar {
   }
 
   private onPointerMove = (event: PointerEvent): void => {
-    if (!isLivePreview(this.view.state) || !this.settings().showPlus || this.menuState) return;
-    const scroll = this.view.scrollDOM.getBoundingClientRect();
-    const target = event.target as HTMLElement | null;
-    const row = target?.closest?.(".cm-line");
-    let hovered: number | null = null;
+    if (!isLivePreview(this.view.state) || !this.settings().showPlus) return;
+    const target = event.target as Element | null;
+    this.overPlus = this.plus.contains(target);
+    if (this.overPlus || this.menuState) return;
+
+    const { clientX: x, clientY: y } = event;
+    let row = target?.closest?.(".cm-line");
     if (row?.parentElement === this.view.contentDOM) {
-      if (!row.matches(protectedLine)) hovered = this.view.posAtDOM(row);
-    } else if (this.view.scrollDOM.contains(target) && event.clientX >= scroll.left &&
-               event.clientX <= this.view.contentDOM.getBoundingClientRect().left) {
-      const height = event.clientY - this.view.documentTop;
-      const block = this.view.elementAtHeight(height);
-      if (block.type === BlockType.Text && height >= block.top && height < block.bottom && this.canInsert(block.from)) {
-        hovered = block.from;
-      }
+      this.setHovered(row.matches(protectedLine) ? null : this.view.posAtDOM(row));
+      return;
     }
-    if (hovered !== this.hovered) {
-      this.hovered = hovered;
-      this.measure();
+
+    // Keep the line selected across the gap, even when another element receives the pointer there.
+    const plus = this.plusPlacement;
+    if (plus && this.hovered === plus.position && x >= plus.left && x <= plus.gutter.right &&
+        y >= plus.gutter.top && y < plus.gutter.bottom) return;
+
+    row = null;
+    if (this.view.scrollDOM.contains(target)) {
+      const contentLeft = this.view.contentDOM.getBoundingClientRect().left;
+      if (x < contentLeft) row = this.document.elementFromPoint(contentLeft + 1, y)?.closest(".cm-line") ?? null;
     }
+    this.setHovered(row?.parentElement === this.view.contentDOM && !row.matches(protectedLine)
+      ? this.view.posAtDOM(row)
+      : null);
   };
 
-  private onPointerLeave = (event: PointerEvent): void => {
-    if (event.relatedTarget === this.plus || this.plus.contains(event.relatedTarget as Node | null)) return;
-    this.hovered = null;
+  private setHovered(position: number | null): void {
+    if (position === this.hovered) return;
+    this.hovered = position;
     this.measure();
+  }
+
+  private onPointerLeave = (): void => {
+    this.overPlus = false;
+    this.setHovered(null);
   };
 
   private onScroll = (): void => {
@@ -162,8 +179,8 @@ class GutterToolbar {
   private onPlusClick = (): void => {
     if (this.menuState) {
       this.close(true);
-    } else if (this.plusTarget !== null) {
-      const line = this.view.state.doc.lineAt(this.plusTarget);
+    } else if (this.plusPlacement) {
+      const line = this.view.state.doc.lineAt(this.plusPlacement.position);
       const cursor = this.view.state.selection.main.head;
       const position = cursor >= line.from && cursor <= line.to ? cursor : line.to;
       this.open({ position, slash: false });
@@ -184,7 +201,7 @@ class GutterToolbar {
           : this.hovered ?? (this.view.hasFocus && !active.text.trim() ? active.from : null);
         const viewport = this.view.scrollDOM.getBoundingClientRect();
 
-        const plus = (() => {
+        const plus = ((): PlusPlacement | undefined => {
           if (!options.showPlus || plusTarget === null) return;
           const current = state.doc.lineAt(plusTarget);
           const line = editorLineElement(this.view, current);
@@ -192,9 +209,17 @@ class GutterToolbar {
           const rect = line.getBoundingClientRect();
           const padding = this.window.getComputedStyle(line);
           const top = rect.top + (parseFloat(padding.paddingTop) || 0);
-          if (top + 24 < viewport.top || top > viewport.bottom) return;
-          const left = Math.max(viewport.left + 2, rect.left - 32);
-          return { left, top, bottom: top + 24, position: current.from };
+          const bottom = top + plusSize;
+          if (bottom < viewport.top || top > viewport.bottom) return;
+          const left = Math.max(viewport.left + 2, rect.left - plusSize - gutterGap);
+          return {
+            left, top, bottom, position: current.from,
+            gutter: {
+              right: Math.max(rect.left, left + plusSize),
+              top: Math.max(viewport.top, rect.top),
+              bottom: Math.min(viewport.bottom, Math.max(rect.bottom, bottom)),
+            },
+          };
         })();
 
         let anchor: MenuAnchor | undefined = plus;
@@ -206,7 +231,7 @@ class GutterToolbar {
         return { plus, anchor };
       },
       write: ({ plus, anchor }) => {
-        this.plusTarget = plus?.position ?? null;
+        this.plusPlacement = plus ?? null;
         this.plus.classList.toggle("is-visible", Boolean(plus));
         if (plus) {
           this.plus.style.left = `${plus.left}px`;

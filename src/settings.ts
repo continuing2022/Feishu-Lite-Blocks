@@ -9,8 +9,8 @@ export interface FeishuSettings {
 }
 
 const defaults: FeishuSettings = {
-  paragraphSpacing: 12,
-  lineHeight: 1.7,
+  paragraphSpacing: 8,
+  lineHeight: 1.6,
   showPlus: true,
   slashMenu: true,
 };
@@ -19,8 +19,8 @@ export function readSettings(data: Partial<FeishuSettings> | null): FeishuSettin
   const spacing = data?.paragraphSpacing;
   const height = data?.lineHeight;
   return {
-    paragraphSpacing: spacing === 8 || spacing === 16 ? spacing : defaults.paragraphSpacing,
-    lineHeight: height === 1.6 || height === 1.8 ? height : defaults.lineHeight,
+    paragraphSpacing: spacing === 12 || spacing === 16 ? spacing : defaults.paragraphSpacing,
+    lineHeight: height === 1.7 || height === 1.8 ? height : defaults.lineHeight,
     showPlus: typeof data?.showPlus === "boolean" ? data.showPlus : defaults.showPlus,
     slashMenu: typeof data?.slashMenu === "boolean" ? data.slashMenu : defaults.slashMenu,
   };
@@ -38,7 +38,7 @@ export class FeishuSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("段落间距")
       .addDropdown(dropdown => dropdown
-        .addOptions({ "8": "紧凑（8 px）", "12": "飞书标准（12 px）", "16": "宽松（16 px）" })
+        .addOptions({ "8": "紧凑（8 px）", "12": "适中（12 px）", "16": "宽松（16 px）" })
         .setValue(String(this.plugin.settings.paragraphSpacing))
         .onChange(value => this.plugin.updateSettings({ paragraphSpacing: Number(value) as FeishuSettings["paragraphSpacing"] })));
 
