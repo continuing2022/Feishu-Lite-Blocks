@@ -1,0 +1,415 @@
+/* Note typography */
+.feishu-lite-blocks {
+  --feishu-text: #1f2329;
+  --feishu-muted: #646a73;
+  --feishu-surface: #fff;
+  --feishu-block: #f5f6f7;
+  --feishu-border: #dee0e3;
+  --feishu-button: #f2f3f5;
+  --feishu-hover: #e6e8ed;
+  --feishu-accent: #3370ff;
+  --feishu-accent-tint: #eaf0ff;
+  --feishu-shadow: 0 6px 24px rgb(31 35 41 / 15%), 0 2px 6px rgb(31 35 41 / 8%);
+}
+
+.feishu-lite-blocks.theme-dark {
+  --feishu-text: #ebebeb;
+  --feishu-muted: #a5aab4;
+  --feishu-surface: #24262b;
+  --feishu-block: #25272c;
+  --feishu-border: #3b3e46;
+  --feishu-button: #30333a;
+  --feishu-hover: #3d414a;
+  --feishu-accent-tint: #2c3d67;
+  --feishu-shadow: 0 6px 24px rgb(0 0 0 / 42%), 0 2px 6px rgb(0 0 0 / 22%);
+}
+
+.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view) {
+  --text-normal: var(--feishu-text);
+  --font-text-size: 16px;
+  --line-height-normal: var(--feishu-line-height, 1.7);
+  --h1-size: 24px;
+  --h2-size: 20px;
+  --h3-size: 18px;
+  --h4-size: 16px;
+  --h5-size: 16px;
+  --h6-size: 15px;
+  --h1-line-height: 1.4;
+  --h2-line-height: 1.45;
+  --h3-line-height: 1.5;
+  --h4-line-height: 1.55;
+  --h5-line-height: 1.55;
+  --h6-line-height: 1.55;
+  --h1-weight: 600;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+  --code-background: var(--feishu-block);
+  --blockquote-border-color: var(--feishu-border);
+  --blockquote-border-thickness: 3px;
+  --table-border-color: var(--feishu-border);
+  --table-header-background: var(--feishu-block);
+  --checkbox-radius: 4px;
+  --checkbox-color: var(--feishu-accent);
+  --checkbox-color-hover: #2860e1;
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line:not(:is(
+  .HyperMD-header, .HyperMD-list-line, .HyperMD-quote, .HyperMD-codeblock,
+  .HyperMD-table-row, .HyperMD-frontmatter, .HyperMD-math, .HyperMD-html-block,
+  .HyperMD-comment, .HyperMD-hr, .feishu-blank-line, .feishu-soft-break-line
+)) {
+  padding-bottom: var(--feishu-paragraph-spacing);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-line.feishu-blank-line:not(:is(
+  .cm-active, .HyperMD-codeblock, .HyperMD-table-row, .HyperMD-frontmatter, .HyperMD-math,
+  .HyperMD-list-line, .HyperMD-quote, .HyperMD-html-block, .HyperMD-comment
+)) {
+  min-height: 6px;
+  line-height: 6px;
+  padding-block: 0;
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-line:not(:is(
+  .HyperMD-header, .HyperMD-codeblock, .HyperMD-table-row, .HyperMD-frontmatter,
+  .HyperMD-math, .HyperMD-html-block, .HyperMD-comment
+)) .feishu-break-marker {
+  display: none;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > .el-p > p {
+  margin: 0;
+  padding-bottom: var(--feishu-paragraph-spacing);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  font-weight: 400;
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h1 > h1, .is-live-preview .cm-content > .HyperMD-header-1) {
+  --feishu-heading-top: 26px;
+  --feishu-heading-bottom: 12px;
+  --feishu-heading-size: var(--h1-size);
+  --feishu-heading-height: var(--h1-line-height);
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h2 > h2, .is-live-preview .cm-content > .HyperMD-header-2) {
+  --feishu-heading-top: 22px;
+  --feishu-heading-bottom: 10px;
+  --feishu-heading-size: var(--h2-size);
+  --feishu-heading-height: var(--h2-line-height);
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h3 > h3, .is-live-preview .cm-content > .HyperMD-header-3) {
+  --feishu-heading-top: 18px;
+  --feishu-heading-bottom: 8px;
+  --feishu-heading-size: var(--h3-size);
+  --feishu-heading-height: var(--h3-line-height);
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h4 > h4, .is-live-preview .cm-content > .HyperMD-header-4) {
+  --feishu-heading-top: 14px;
+  --feishu-heading-bottom: 6px;
+  --feishu-heading-size: var(--h4-size);
+  --feishu-heading-height: var(--h4-line-height);
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h5 > h5, .is-live-preview .cm-content > .HyperMD-header-5) {
+  --feishu-heading-top: 12px;
+  --feishu-heading-bottom: 6px;
+  --feishu-heading-size: var(--h5-size);
+  --feishu-heading-height: var(--h5-line-height);
+}
+
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h6 > h6, .is-live-preview .cm-content > .HyperMD-header-6) {
+  --feishu-heading-top: 10px;
+  --feishu-heading-bottom: 4px;
+  --feishu-heading-size: var(--h6-size);
+  --feishu-heading-height: var(--h6-line-height);
+}
+
+.feishu-lite-blocks :is(
+  .markdown-reading-view .markdown-preview-sizer > :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6) > :is(h1, h2, h3, h4, h5, h6),
+  .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-header
+) {
+  margin-block: 0;
+  padding-top: var(--feishu-heading-top);
+  padding-bottom: var(--feishu-heading-bottom);
+  font-size: var(--feishu-heading-size);
+  line-height: var(--feishu-heading-height);
+  font-weight: 600;
+}
+
+.feishu-lite-blocks :is(
+  .markdown-reading-view .markdown-preview-sizer > .el-h1.feishu-first-line > h1,
+  .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-header-1.feishu-first-line
+) {
+  padding-top: 0;
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .HyperMD-header .cm-header {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-list-line:not(:is(
+  .HyperMD-codeblock, .HyperMD-table-row, .HyperMD-frontmatter, .HyperMD-quote, .feishu-soft-break-line
+)) {
+  padding-bottom: var(--feishu-paragraph-spacing);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-list-line:not(:is(
+  .HyperMD-codeblock, .HyperMD-table-row, .HyperMD-frontmatter, .HyperMD-quote, .feishu-soft-break-line
+)):has(+ .HyperMD-list-line) {
+  padding-bottom: 4px;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) {
+  padding-bottom: var(--feishu-paragraph-spacing);
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) :is(ul, ol, li, li > p) {
+  margin-block: 0;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) li:has(+ li) {
+  margin-bottom: 4px;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-table, .el-blockquote, .el-pre:not(.mod-frontmatter), .el-div:has(> .callout)),
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > :is(.cm-table-widget, .cm-callout) {
+  padding-block: 8px var(--feishu-paragraph-spacing);
+  margin-block: 0;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-table, .el-blockquote, .el-pre, .el-div) > :is(table, blockquote, pre:not(.frontmatter), .callout),
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > :is(.cm-table-widget, .cm-callout) :is(table, .callout) {
+  margin-block: 0;
+}
+
+.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer pre:not(.frontmatter) {
+  border: 1px solid var(--feishu-border);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-codeblock-bg {
+  border-inline: 1px solid var(--feishu-border);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-codeblock-begin-bg {
+  margin-top: 8px;
+  border-top: 1px solid var(--feishu-border);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-codeblock-end-bg {
+  margin-bottom: var(--feishu-paragraph-spacing);
+  border-bottom: 1px solid var(--feishu-border);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-quote:not(.HyperMD-quote + .HyperMD-quote) {
+  padding-top: 8px;
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-quote:not(:has(+ .HyperMD-quote)) {
+  padding-bottom: var(--feishu-paragraph-spacing);
+}
+
+/* Line button and insertion menu */
+.feishu-lite-blocks .feishu-gutter-plus {
+  position: fixed;
+  z-index: var(--layer-tooltip, 70);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--feishu-button);
+  color: var(--feishu-muted);
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 100ms ease, background-color 120ms ease, visibility 100ms;
+}
+
+.feishu-lite-blocks:not(.feishu-hide-plus) .feishu-gutter-plus.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.feishu-lite-blocks .feishu-gutter-plus:is(:hover, [aria-expanded="true"]) {
+  background: var(--feishu-hover);
+  color: var(--feishu-text);
+}
+
+.feishu-gutter-plus svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feishu-toolbar {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-popover, 80);
+  pointer-events: none;
+  font-family: var(--font-interface);
+  color: var(--feishu-text);
+}
+
+.feishu-toolbar-panel,
+.feishu-table-picker {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  border: 1px solid var(--feishu-border);
+  border-radius: 10px;
+  background: var(--feishu-surface);
+  box-shadow: var(--feishu-shadow);
+  pointer-events: auto;
+}
+
+.feishu-toolbar-panel {
+  width: 240px;
+  overflow-y: auto;
+}
+
+.feishu-toolbar-section {
+  padding: 8px;
+}
+
+.feishu-toolbar-section + .feishu-toolbar-section {
+  border-top: 1px solid var(--feishu-border);
+}
+
+.feishu-toolbar-label {
+  margin: 1px 4px 5px;
+  color: var(--feishu-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.feishu-toolbar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.feishu-toolbar-list {
+  display: grid;
+  gap: 2px;
+}
+
+.feishu-toolbar button.feishu-toolbar-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  height: 32px;
+  min-width: 0;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.feishu-toolbar-grid button.feishu-toolbar-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.feishu-toolbar button.feishu-toolbar-item:is(.is-active, :hover) {
+  background: var(--feishu-button);
+}
+
+.feishu-toolbar button.feishu-toolbar-item:focus-visible {
+  outline: 1px solid var(--feishu-accent);
+  outline-offset: -1px;
+}
+
+.feishu-toolbar-icon,
+.feishu-toolbar-arrow {
+  display: grid;
+  flex: 0 0 16px;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.feishu-toolbar-icon svg,
+.feishu-toolbar-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feishu-toolbar-arrow {
+  margin-inline-start: auto;
+  color: var(--feishu-muted);
+}
+
+.feishu-table-picker {
+  padding: 10px;
+  overflow: auto;
+  animation: feishu-picker-appear 110ms ease-out;
+}
+
+.feishu-table-picker[hidden] {
+  display: none;
+}
+
+@keyframes feishu-picker-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.feishu-table-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 18px);
+  gap: 4px;
+}
+
+.feishu-toolbar button.feishu-table-cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--feishu-border);
+  border-radius: 3px;
+  background: var(--feishu-block);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.feishu-toolbar button.feishu-table-cell:is(.is-in-range, :hover, :focus-visible) {
+  border-color: var(--feishu-accent);
+  background: var(--feishu-accent-tint);
+}
+
+.feishu-toolbar button.feishu-table-cell:focus-visible {
+  outline: 1px solid var(--feishu-accent);
+  outline-offset: 1px;
+}
+
+.feishu-table-size {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--feishu-muted);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feishu-gutter-plus { transition: none; }
+  .feishu-table-picker { animation: none; }
+}
