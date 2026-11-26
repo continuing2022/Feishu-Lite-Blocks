@@ -1,7 +1,7 @@
 {
   "id": "feishu-lite-blocks",
   "name": "Feishu Lite Blocks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.5.0",
   "description": "Adds Feishu-style paragraph spacing, soft breaks, and a quick-insert toolbar.",
   "author": "Feishu Lite Blocks contributors",

@@ -76,4 +76,12 @@ export function splitReadingParagraphs(element: HTMLElement, context: MarkdownPo
       if (!boundary.br || (canMatchSource && !kinds[index])) splitAt(paragraph, boundary);
     }
   }
+
+  for (const paragraph of element.querySelectorAll(":scope > p")) {
+    const hasText = Array.from(paragraph.childNodes).some(node =>
+      node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+    if (paragraph.childElementCount === 1 && !hasText) {
+      paragraph.classList.add("feishu-image-line");
+    }
+  }
 }

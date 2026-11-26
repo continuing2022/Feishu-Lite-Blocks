@@ -5,9 +5,11 @@ import { editorLineElement, isLivePreview, protectedLine } from "../editor-conte
 const firstLine = Decoration.line({ class: "feishu-first-line" });
 const blankLine = Decoration.line({ class: "feishu-blank-line" });
 const softLine = Decoration.line({ class: "feishu-soft-break-line" });
+const imageLine = Decoration.line({ class: "feishu-image-line" });
 const breakMarker = Decoration.mark({ class: "feishu-break-marker" });
 const leadingQuote = /^( {0,3}(?:>[ \t]?)+)[ \t]*/;
 const leadingList = /^(\s*)(?:[-+*]|\d{1,9}[.)])([ \t]+)(?:\[[ xX]\][ \t]+)?/;
+const standaloneImage = /^\s*(?:!\[\[[^\]]+\]\]|!\[(?:\\.|[^\]\\])*\]\((?:\\.|[^()\\]|\([^()]*\))*\))\s*$/;
 
 function hasBreakMarker(text: string): boolean {
   const slashes = text.match(/\\+$/)?.[0].length ?? 0;
@@ -95,6 +97,7 @@ const spacing = ViewPlugin.fromClass(class {
         if (line.number > lastLine) {
           if (line.number === 1) ranges.push(firstLine.range(line.from));
           if (!line.text.trim()) ranges.push(blankLine.range(line.from));
+          if (standaloneImage.test(line.text)) ranges.push(imageLine.range(line.from));
           if (line.number < doc.lines && hasHardBreak(line.text)) {
             ranges.push(softLine.range(line.from));
             if (hasBreakMarker(line.text) &&

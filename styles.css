@@ -104,6 +104,49 @@
   font-weight: 400;
 }
 
+/* Standalone Markdown images */
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .image-embed {
+  /* Obsidian also renders standalone images as block widgets outside .cm-line. */
+  width: 100%;
+  justify-content: var(--feishu-image-alignment);
+}
+
+.feishu-lite-blocks :is(
+  .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line,
+  .markdown-reading-view .markdown-preview-sizer > .el-p > p
+).feishu-image-line:has(> :is(.image-embed, img:not(.cm-widgetBuffer))) {
+  text-align: var(--feishu-image-alignment);
+}
+
+/* Use the text column for alignment even when Minimal uses a narrower image column. */
+.feishu-lite-blocks :is(
+  .markdown-source-view.mod-cm6.is-live-preview.is-readable-line-width .cm-content > :is(.image-embed, .cm-line.feishu-image-line:has(> .image-embed)),
+  .markdown-reading-view .markdown-preview-view.is-readable-line-width .markdown-preview-sizer > .el-p:has(> p.feishu-image-line > .image-embed)
+) {
+  width: var(--line-width);
+}
+
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.feishu-image-line > .image-embed {
+  display: inline-flex;
+  margin-inline: 0;
+}
+
+.feishu-lite-blocks :is(
+  .markdown-source-view.mod-cm6.is-live-preview.is-readable-line-width .cm-content > .image-embed > .image-wrapper,
+  .markdown-source-view.mod-cm6.is-live-preview.is-readable-line-width .cm-content > .cm-line.feishu-image-line > .image-embed,
+  .markdown-reading-view .markdown-preview-view.is-readable-line-width .markdown-preview-sizer > .el-p > p.feishu-image-line > .image-embed
+) {
+  max-width: min(100%, var(--container-img-width, 100%));
+}
+
+.feishu-lite-blocks :is(
+  .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.feishu-image-line > img:not(.cm-widgetBuffer),
+  .markdown-reading-view .markdown-preview-sizer > .el-p > p.feishu-image-line > :is(.image-embed, img)
+) {
+  display: inline-block;
+  margin-inline: 0;
+}
+
 .feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h1 > h1, .is-live-preview .cm-content > .HyperMD-header-1) {
   --feishu-heading-top: 12px;
   --feishu-heading-size: var(--h1-size);

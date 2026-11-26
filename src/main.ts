@@ -47,6 +47,7 @@ export default class FeishuLiteBlocks extends Plugin {
       body.classList.toggle("feishu-hide-plus", !this.settings.showPlus);
       body.style.setProperty("--feishu-paragraph-spacing", `${this.settings.paragraphSpacing}px`);
       body.style.setProperty("--feishu-line-height", String(this.settings.lineHeight));
+      body.style.setProperty("--feishu-image-alignment", this.settings.imageAlignment);
     }
   }
 
@@ -54,6 +55,7 @@ export default class FeishuLiteBlocks extends Plugin {
     body.classList.remove("feishu-lite-blocks", "feishu-hide-plus");
     body.style.removeProperty("--feishu-paragraph-spacing");
     body.style.removeProperty("--feishu-line-height");
+    body.style.removeProperty("--feishu-image-alignment");
   }
 
   private rerenderReadingViews(): void {
