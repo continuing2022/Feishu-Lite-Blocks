@@ -3,6 +3,7 @@ import { softBreakExtension } from "./line-break/soft-break-cm6";
 import { splitReadingParagraphs } from "./line-break/reading-paragraph";
 import { FeishuSettingTab, readSettings, type FeishuSettings } from "./settings";
 import { toolbarExtension } from "./toolbar/gutter-plus-cm6";
+import { selectionToolbarExtension } from "./toolbar/selection-toolbar";
 
 export default class FeishuLiteBlocks extends Plugin {
   settings: FeishuSettings = readSettings(null);
@@ -23,7 +24,11 @@ export default class FeishuLiteBlocks extends Plugin {
       this.documents.delete(window.document);
     }));
 
-    this.registerEditorExtension([softBreakExtension, toolbarExtension(this.app, () => this.settings)]);
+    this.registerEditorExtension([
+      softBreakExtension,
+      toolbarExtension(this.app, () => this.settings),
+      selectionToolbarExtension(this.app),
+    ]);
     this.registerMarkdownPostProcessor(splitReadingParagraphs);
     this.addSettingTab(new FeishuSettingTab(this));
     this.app.workspace.onLayoutReady(() => this.rerenderReadingViews());

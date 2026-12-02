@@ -535,3 +535,58 @@
   .feishu-gutter-plus { transition: none; }
   .feishu-table-picker { animation: none; }
 }
+
+.cm-editor .cm-tooltip.feishu-selection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--feishu-border);
+  border-radius: 7px;
+  background: var(--feishu-surface);
+  color: var(--feishu-text);
+  box-shadow: var(--feishu-shadow);
+}
+
+.cm-editor:not(:focus-within) .feishu-selection-toolbar,
+.feishu-selection-colors[hidden] {
+  display: none;
+}
+
+.feishu-selection-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.feishu-selection-toolbar button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--feishu-button);
+}
+
+.feishu-selection-toolbar svg { width: 16px; height: 16px; }
+
+.feishu-selection-colors {
+  display: flex;
+  border-inline-start: 1px solid var(--feishu-border);
+  padding-inline-start: 3px;
+}
+
+.feishu-selection-colors button:empty::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.feishu-selection-toolbar button[aria-pressed="true"] {
+  color: var(--feishu-accent);
+  background: var(--feishu-accent-tint);
+}
