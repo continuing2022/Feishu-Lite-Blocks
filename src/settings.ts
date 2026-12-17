@@ -7,6 +7,8 @@ export interface FeishuSettings {
   imageAlignment: keyof typeof imageAlignments;
   showPlus: boolean;
   slashMenu: boolean;
+  showToc: boolean;
+  tocOpen: boolean;
 }
 
 const imageAlignments = { left: "左对齐", center: "居中", right: "右对齐" };
@@ -17,6 +19,8 @@ const defaults: FeishuSettings = {
   imageAlignment: "center",
   showPlus: true,
   slashMenu: true,
+  showToc: true,
+  tocOpen: true,
 };
 
 export function readSettings(data: Partial<FeishuSettings> | null): FeishuSettings {
@@ -29,6 +33,8 @@ export function readSettings(data: Partial<FeishuSettings> | null): FeishuSettin
     imageAlignment: alignment === "left" || alignment === "right" ? alignment : defaults.imageAlignment,
     showPlus: typeof data?.showPlus === "boolean" ? data.showPlus : defaults.showPlus,
     slashMenu: typeof data?.slashMenu === "boolean" ? data.slashMenu : defaults.slashMenu,
+    showToc: typeof data?.showToc === "boolean" ? data.showToc : defaults.showToc,
+    tocOpen: typeof data?.tocOpen === "boolean" ? data.tocOpen : defaults.tocOpen,
   };
 }
 
@@ -74,5 +80,12 @@ export class FeishuSettingTab extends PluginSettingTab {
       .addToggle(toggle => toggle
         .setValue(this.plugin.settings.slashMenu)
         .onChange(slashMenu => this.plugin.updateSettings({ slashMenu })));
+
+    new Setting(containerEl)
+      .setName("显示文档目录")
+      .setDesc("在笔记左侧显示飞书风格目录，窗口变窄时自动收起并支持以弹窗展开。")
+      .addToggle(toggle => toggle
+        .setValue(this.plugin.settings.showToc)
+        .onChange(showToc => this.plugin.updateSettings({ showToc })));
   }
 }

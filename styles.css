@@ -9,6 +9,8 @@
   --feishu-accent: #3370ff;
   --feishu-marker: #245bdb;
   --feishu-accent-tint: #eaf0ff;
+  --feishu-toc-active: #1456f0;
+  --feishu-toc-width: 252px;
   --feishu-shadow: 0 6px 24px rgb(31 35 41 / 15%), 0 2px 6px rgb(31 35 41 / 8%);
 }
 
@@ -21,6 +23,7 @@
   --feishu-button: #30333a;
   --feishu-marker: #82aaff;
   --feishu-accent-tint: #2c3d67;
+  --feishu-toc-active: #6aa1ff;
   --feishu-shadow: 0 6px 24px rgb(0 0 0 / 42%), 0 2px 6px rgb(0 0 0 / 22%);
 }
 
@@ -589,4 +592,239 @@
 .feishu-selection-toolbar button[aria-pressed="true"] {
   color: var(--feishu-accent);
   background: var(--feishu-accent-tint);
+}
+
+/* Document table of contents */
+.feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] > .view-content.feishu-toc-host {
+  position: relative;
+}
+
+.feishu-lite-blocks .view-content.feishu-toc-docked > :is(.markdown-source-view, .markdown-reading-view) {
+  width: calc(100% - var(--feishu-toc-width));
+  margin-inline-start: var(--feishu-toc-width);
+}
+
+.feishu-lite-blocks button.feishu-toc-trigger,
+.feishu-lite-blocks .feishu-toc button.feishu-toc-collapse {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--feishu-muted);
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.feishu-lite-blocks button.feishu-toc-trigger {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--feishu-surface) 86%, transparent);
+}
+
+.feishu-lite-blocks button.feishu-toc-trigger:is(:hover, :focus-visible, .is-preview-active) {
+  color: var(--feishu-toc-active);
+  background: var(--feishu-surface);
+  border-color: var(--feishu-border);
+  box-shadow: 0 2px 8px rgb(31 35 41 / 10%);
+}
+
+.feishu-lite-blocks button.feishu-toc-trigger.is-preview-active {
+  z-index: 76;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-collapse {
+  width: 26px;
+  height: 26px;
+  margin-inline-start: -4px;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-collapse:is(:hover, :focus-visible) {
+  color: var(--feishu-toc-active);
+  background: transparent;
+}
+
+.feishu-lite-blocks :is(
+  button.feishu-toc-trigger,
+  .feishu-toc button.feishu-toc-collapse,
+  .feishu-toc button.feishu-toc-item
+):focus-visible {
+  outline: 1px solid var(--feishu-accent);
+  outline-offset: -1px;
+}
+
+.feishu-lite-blocks button.feishu-toc-trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-collapse svg {
+  width: 18px;
+  height: 18px;
+}
+
+.feishu-lite-blocks .feishu-toc {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--feishu-toc-width);
+  padding: 20px 12px 20px 20px;
+  background: transparent;
+  font-family: var(--font-interface);
+  color: var(--feishu-text);
+  user-select: none;
+}
+
+.feishu-lite-blocks .feishu-toc.is-popup {
+  top: 14px;
+  bottom: auto;
+  inset-inline-start: 14px;
+  z-index: 75;
+  width: min(268px, calc(100% - 28px));
+  max-height: min(540px, calc(100% - 28px));
+  padding: 14px 12px 14px 16px;
+  border: 1px solid var(--feishu-border);
+  border-radius: 10px;
+  background: var(--feishu-surface);
+  box-shadow: var(--feishu-shadow);
+  animation: feishu-toc-popup-in 130ms ease-out;
+}
+
+.feishu-lite-blocks .feishu-toc.is-popup.is-preview {
+  top: 48px;
+  max-height: min(500px, calc(100% - 62px));
+}
+
+.feishu-lite-blocks .feishu-toc.is-popup.is-preview::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  inset-inline: 0;
+  height: 4px;
+}
+
+.feishu-lite-blocks .feishu-toc.is-preview .feishu-toc-header {
+  display: none;
+}
+
+.feishu-lite-blocks :is(.feishu-toc[hidden], button.feishu-toc-trigger[hidden]) {
+  display: none;
+}
+
+@keyframes feishu-toc-popup-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.feishu-toc-header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+.feishu-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.feishu-toc:hover .feishu-toc-list {
+  scrollbar-color: var(--feishu-border) transparent;
+}
+
+.feishu-toc-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.feishu-toc-list::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: transparent;
+}
+
+.feishu-toc:hover .feishu-toc-list::-webkit-scrollbar-thumb {
+  background: var(--feishu-border);
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-item {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 5px 8px 5px calc(var(--feishu-toc-depth, 0) * 16px);
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--feishu-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color 100ms ease;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-item.feishu-toc-title {
+  margin-bottom: 2px;
+  padding-block: 5px;
+  padding-inline-start: 0;
+  color: var(--feishu-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-item:hover {
+  color: var(--feishu-toc-active);
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-item.is-active {
+  color: var(--feishu-toc-active);
+  font-weight: 500;
+}
+
+.feishu-lite-blocks .feishu-toc button.feishu-toc-item.feishu-toc-title.is-active {
+  font-weight: 600;
+}
+
+.feishu-toc-empty {
+  padding: 6px 0;
+  color: var(--feishu-muted);
+  font-size: 13px;
+  line-height: 20px;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feishu-lite-blocks :is(button.feishu-toc-trigger, .feishu-toc button.feishu-toc-collapse, .feishu-toc button.feishu-toc-item) {
+    transition: none;
+  }
+  .feishu-lite-blocks .feishu-toc.is-popup {
+    animation: none;
+  }
 }

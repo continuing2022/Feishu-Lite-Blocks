@@ -2,18 +2,21 @@ import { MarkdownView, Plugin } from "obsidian";
 import { softBreakExtension } from "./line-break/soft-break-cm6";
 import { splitReadingParagraphs } from "./line-break/reading-paragraph";
 import { FeishuSettingTab, readSettings, type FeishuSettings } from "./settings";
+import { TocController } from "./toc/toc-panel";
 import { toolbarExtension } from "./toolbar/gutter-plus-cm6";
 import { selectionToolbarExtension } from "./toolbar/selection-toolbar";
 
 export default class FeishuLiteBlocks extends Plugin {
   settings: FeishuSettings = readSettings(null);
   private readonly documents = new Set<Document>();
+  private toc: TocController | null = null;
 
   async onload(): Promise<void> {
     this.settings = readSettings(await this.loadData());
     this.documents.add(document);
     this.app.workspace.iterateAllLeaves(leaf => this.documents.add(leaf.view.containerEl.ownerDocument));
     this.applyStyles();
+    this.toc = new TocController(this);
 
     this.registerEvent(this.app.workspace.on("window-open", (_workspaceWindow, window) => {
       this.documents.add(window.document);
@@ -28,7 +31,18 @@ export default class FeishuLiteBlocks extends Plugin {
       softBreakExtension,
       toolbarExtension(this.app, () => this.settings),
       selectionToolbarExtension(this.app),
+      this.toc.extension(),
     ]);
+    this.addCommand({
+      id: "toggle-toc",
+      name: "切换文档目录",
+      checkCallback: checking => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view?.file || !this.settings.showToc) return false;
+        if (!checking) this.toc?.toggleActive();
+        return true;
+      },
+    });
     this.registerMarkdownPostProcessor(splitReadingParagraphs);
     this.addSettingTab(new FeishuSettingTab(this));
     this.app.workspace.onLayoutReady(() => this.rerenderReadingViews());
@@ -37,10 +51,19 @@ export default class FeishuLiteBlocks extends Plugin {
   async updateSettings(changes: Partial<FeishuSettings>): Promise<void> {
     this.settings = { ...this.settings, ...changes };
     this.applyStyles();
+    this.toc?.syncSettings();
+    await this.saveData(this.settings);
+  }
+
+  async saveTocOpen(tocOpen: boolean): Promise<void> {
+    if (this.settings.tocOpen === tocOpen) return;
+    this.settings = { ...this.settings, tocOpen };
     await this.saveData(this.settings);
   }
 
   onunload(): void {
+    this.toc?.destroy();
+    this.toc = null;
     for (const document of this.documents) this.clearStyles(document.body);
     this.documents.clear();
     queueMicrotask(() => this.rerenderReadingViews());
