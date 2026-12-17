@@ -1,6 +1,6 @@
 {
   "name": "feishu-lite-blocks",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "description": "Feishu-inspired Markdown typography and an insertion toolbar for Obsidian.",
   "scripts": {

@@ -595,13 +595,26 @@
 
 /* Document table of contents */
 .feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] > .view-content.feishu-toc-host {
-  --feishu-toc-width: clamp(252px, 26%, 320px);
+  --feishu-toc-gap: 20px;
+  --feishu-toc-width: clamp(252px, calc((100cqw - 960px - 2 * var(--feishu-toc-gap)) / 2), 320px);
+  container-type: inline-size;
   position: relative;
 }
 
+/* Keep the text column centered in the pane while reserving symmetric room for the outline. */
 .feishu-lite-blocks .view-content.feishu-toc-docked > :is(.markdown-source-view, .markdown-reading-view) {
-  width: calc(100% - var(--feishu-toc-width));
-  margin-inline-start: var(--feishu-toc-width);
+  width: 100% !important;
+  margin-inline-start: 0 !important;
+}
+
+.feishu-lite-blocks .view-content.feishu-toc-docked :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view) {
+  --file-line-width: min(960px, calc(100cqw - 2 * var(--feishu-toc-width) - 2 * var(--feishu-toc-gap)));
+  --line-width: var(--file-line-width);
+}
+
+/* A single-sided scrollbar gutter would shift the visual center by half its width. */
+.feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] :is(.markdown-source-view .cm-scroller, .markdown-reading-view .markdown-preview-view) {
+  scrollbar-gutter: stable both-edges;
 }
 
 .feishu-lite-blocks button.feishu-toc-trigger,
@@ -748,6 +761,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--feishu-muted) 45%, transparent) transparent;
 }
 
 .feishu-toc-list::-webkit-scrollbar {
