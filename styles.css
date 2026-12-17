@@ -744,31 +744,33 @@
   flex-direction: column;
   gap: 2px;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.feishu-toc:hover .feishu-toc-list {
-  scrollbar-color: var(--feishu-border) transparent;
+  scrollbar-gutter: stable;
 }
 
 .feishu-toc-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.feishu-toc-list::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  width: 8px;
   background: transparent;
 }
 
-.feishu-toc:hover .feishu-toc-list::-webkit-scrollbar-thumb {
-  background: var(--feishu-border);
+.feishu-toc-list::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--feishu-muted) padding-box;
+  background-color: color-mix(in srgb, var(--feishu-muted) 45%, transparent);
+}
+
+.feishu-toc-list::-webkit-scrollbar-thumb:hover {
+  background-color: var(--feishu-muted);
 }
 
 .feishu-lite-blocks .feishu-toc button.feishu-toc-item {
   display: block;
+  flex: none;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
   min-height: 0;
