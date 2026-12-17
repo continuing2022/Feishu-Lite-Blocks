@@ -75,7 +75,6 @@ class NoteToc {
     readonly view: MarkdownView,
     private readonly enabled: () => boolean,
     initialDockedOpen: boolean,
-    private readonly getEditorView: () => EditorView | undefined,
     private readonly onDockedToggle: (open: boolean) => void,
   ) {
     this.dockedOpen = initialDockedOpen;
@@ -294,11 +293,8 @@ class NoteToc {
       return;
     }
 
-    const cm = this.getEditorView();
-    const source = this.view.getMode() === "source" && cm
-      ? cm.state.doc.toString()
-      : this.view.getViewData();
-    const nextDoc = parseToc(source, file.basename);
+    // Nested editors (e.g. table cells) may share the same MarkdownView.
+    const nextDoc = parseToc(this.view.getViewData(), file.basename);
     const keepDom = sameTocShape(this.doc, nextDoc);
     this.doc = nextDoc;
     if (!keepDom) {
@@ -640,6 +636,11 @@ class NoteToc {
     }
   }
 
+  private getEditorView(): EditorView | null {
+    const root = this.view.contentEl.querySelector<HTMLElement>(":scope > .markdown-source-view .cm-editor");
+    return root ? EditorView.findFromDOM(root) : null;
+  }
+
   private previewScroller(): HTMLElement | null {
     return this.view.previewMode.containerEl.querySelector<HTMLElement>(".markdown-preview-view")
       ?? this.view.previewMode.containerEl;
@@ -649,7 +650,6 @@ class NoteToc {
 export class TocController {
   private readonly panels = new Map<WorkspaceLeaf, { view: MarkdownView; toc: NoteToc }>();
   private readonly byView = new WeakMap<MarkdownView, NoteToc>();
-  private readonly editors = new WeakMap<MarkdownView, EditorView>();
 
   constructor(private readonly plugin: FeishuLiteBlocks) {
     const { workspace, metadataCache, vault } = plugin.app;
@@ -677,16 +677,12 @@ export class TocController {
   extension(): Extension {
     const controller = this;
     return ViewPlugin.fromClass(class {
-      private boundView: MarkdownView | null = null;
-
       constructor(view: EditorView) {
-        this.bind(view);
+        this.panel(view)?.scheduleRefresh(90);
       }
 
       update(update: ViewUpdate): void {
-        this.bind(update.view);
-        if (!this.boundView) return;
-        const toc = controller.findByView(this.boundView);
+        const toc = this.panel(update.view);
         if (!toc) return;
         if (update.docChanged) {
           toc.scheduleRefresh(90);
@@ -695,23 +691,9 @@ export class TocController {
         }
       }
 
-      destroy(): void {
-        if (this.boundView) {
-          controller.editors.delete(this.boundView);
-          this.boundView = null;
-        }
-      }
-
-      private bind(cmView: EditorView): void {
-        const info = cmView.state.field(editorInfoField, false);
-        const markdownView = info instanceof MarkdownView ? info : null;
-        if (markdownView === this.boundView) return;
-        if (this.boundView) controller.editors.delete(this.boundView);
-        this.boundView = markdownView;
-        if (markdownView) {
-          controller.editors.set(markdownView, cmView);
-          controller.findByView(markdownView)?.scheduleRefresh(0);
-        }
+      private panel(view: EditorView): NoteToc | undefined {
+        const info = view.state.field(editorInfoField, false);
+        return info instanceof MarkdownView ? controller.findByView(info) : undefined;
       }
     });
   }
@@ -763,7 +745,6 @@ export class TocController {
         markdownView,
         () => this.plugin.settings.showToc,
         this.plugin.settings.tocOpen,
-        () => this.editors.get(markdownView),
         open => this.handleDockedToggle(open),
       );
       this.panels.set(leaf, { view: markdownView, toc });
