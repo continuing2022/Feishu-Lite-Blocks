@@ -1,37 +1,10 @@
 import { setIcon } from "obsidian";
 import type { ToolbarAction } from "./actions";
 import { TablePicker } from "./table-picker";
-
-interface Item {
-  action: ToolbarAction;
-  label: string;
-  icon: string;
-}
-
-const basic: Item[] = [
-  { action: "h1", label: "一级标题", icon: "H1" },
-  { action: "h2", label: "二级标题", icon: "H2" },
-  { action: "h3", label: "三级标题", icon: "H3" },
-  { action: "h4", label: "四级标题", icon: "H4" },
-  { action: "ordered", label: "有序列表", icon: "list-ordered" },
-  { action: "bullet", label: "无序列表", icon: "list" },
-  { action: "task", label: "任务列表", icon: "square-check" },
-  { action: "code", label: "代码块", icon: "code" },
-  { action: "quote", label: "引用", icon: "quote" },
-  { action: "callout", label: "高亮块", icon: "lightbulb" },
-  { action: "divider", label: "分割线", icon: "minus" },
-  { action: "link", label: "超链接", icon: "link" },
-];
-
-const common: Item[] = [
-  { action: "task", label: "任务", icon: "square-check" },
-  { action: "images", label: "图片", icon: "image" },
-  { action: "files", label: "视频或文件", icon: "paperclip" },
-  { action: "table", label: "表格", icon: "table-2" },
-];
+import { basic, common, searchCommands, type Item } from "./commands";
 
 const columns = 6;
-const tableIndex = basic.length + common.length - 1;
+let recent: ToolbarAction[] = [];
 
 export interface MenuAnchor {
   left: number;
@@ -45,12 +18,16 @@ export class ToolbarMenu {
   private readonly picker: TablePicker;
   private readonly buttons: HTMLButtonElement[] = [];
   private activeIndex = 0;
+  private tableIndex = -1;
+  private gridSize = 0;
+  private readonly search: HTMLInputElement;
+  private anchor?: MenuAnchor;
 
   constructor(
     private readonly document: Document,
     private readonly trigger: HTMLButtonElement | null,
-    private readonly choose: (action: ToolbarAction, table?: { rows: number; columns: number }) => void,
-    private readonly dismiss: () => void,
+    private readonly onChoose: (action: ToolbarAction, table?: { rows: number; columns: number }) => void,
+    private readonly dismiss: (eraseSlash?: boolean) => void,
   ) {
     this.root = document.createElement("div");
     this.root.className = "feishu-toolbar";
@@ -59,14 +36,21 @@ export class ToolbarMenu {
 
     this.panel = document.createElement("div");
     this.panel.className = "feishu-toolbar-panel";
-    this.panel.append(this.section("基础", basic, true), this.section("常用", common, false));
+    this.search = document.createElement("input");
+    this.search.type = "text";
+    this.search.placeholder = "搜索命令，如 h2、表格、rw";
+    this.search.setAttribute("aria-label", "搜索命令");
+    this.search.className = "feishu-command-search";
+    this.search.addEventListener("input", () => this.render());
+    this.panel.append(this.search);
     this.root.append(this.panel);
 
     this.picker = new TablePicker(document, (rows, columns) => this.choose("table", { rows, columns }), () => {
       this.hideTable();
-      this.highlight(tableIndex, true);
+      this.highlight(this.tableIndex, true);
     });
     this.root.append(this.picker.element);
+    this.render();
 
     this.panel.addEventListener("scroll", () => this.positionTable(), { passive: true });
     this.root.addEventListener("keydown", this.onKeyDown);
@@ -75,11 +59,35 @@ export class ToolbarMenu {
     trigger?.setAttribute("aria-expanded", "true");
   }
 
+  private choose(action: ToolbarAction, table?: { rows: number; columns: number }): void {
+    recent = [action, ...recent.filter(a => a !== action)].slice(0, 5);
+    this.onChoose(action, table);
+  }
+
+  private render(): void {
+    this.hideTable();
+    this.panel.querySelectorAll(".feishu-toolbar-section").forEach(el => el.remove());
+    this.buttons.length = 0;
+    this.tableIndex = -1;
+    this.panel.scrollTop = 0;
+    const query = this.search.value.trim();
+    this.gridSize = query ? 0 : basic.length;
+    if (query) {
+      const items = searchCommands(query, recent);
+      this.panel.append(this.section(items.length ? "搜索结果" : "未找到匹配命令", items, false));
+    } else {
+      this.panel.append(this.section("基础", basic, true), this.section("常用", common, false));
+    }
+    this.highlight(0, false);
+    if (this.anchor) this.place(this.anchor, Boolean(this.trigger));
+  }
+
   focus(): void {
     this.highlight(0, true);
   }
 
   place(anchor: MenuAnchor, preferLeft: boolean): void {
+    this.anchor = anchor;
     const edge = 8;
     const gap = 6;
     const { clientWidth: width, clientHeight: height } = this.document.documentElement;
@@ -135,6 +143,7 @@ export class ToolbarMenu {
         button.append(text);
       }
       if (item.action === "table") {
+        this.tableIndex = index;
         button.setAttribute("aria-haspopup", "true");
         button.setAttribute("aria-expanded", "false");
         const arrow = document.createElement("span");
@@ -167,27 +176,27 @@ export class ToolbarMenu {
       button.classList.toggle("is-active", position === index);
     });
     if (focus) {
-      this.buttons[index].focus({ preventScroll: true });
+      this.search.focus({ preventScroll: true });
       this.buttons[index].scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }
 
   private showTable(focus: boolean): void {
-    this.highlight(tableIndex, false);
+    this.highlight(this.tableIndex, false);
     this.picker.element.hidden = false;
-    this.buttons[tableIndex].setAttribute("aria-expanded", "true");
+    this.buttons[this.tableIndex].setAttribute("aria-expanded", "true");
     this.positionTable();
     if (focus) this.picker.focus();
   }
 
   private hideTable(): void {
     this.picker.element.hidden = true;
-    this.buttons[tableIndex].setAttribute("aria-expanded", "false");
+    this.buttons[this.tableIndex]?.setAttribute("aria-expanded", "false");
   }
 
   private positionTable(): void {
     if (!this.picker.element.hidden) {
-      this.picker.place(this.panel.getBoundingClientRect(), this.buttons[tableIndex].getBoundingClientRect());
+      this.picker.place(this.panel.getBoundingClientRect(), this.buttons[this.tableIndex].getBoundingClientRect());
     }
   }
 
@@ -198,7 +207,14 @@ export class ToolbarMenu {
   };
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    if (event.isComposing || event.keyCode === 229) return;
     const { key } = event;
+    if (key === "Backspace" && !this.search.value && !this.trigger && event.target === this.search) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.dismiss(true);
+      return;
+    }
     if (key === "Escape" || key === "Tab") {
       event.preventDefault();
       event.stopPropagation();
@@ -214,9 +230,14 @@ export class ToolbarMenu {
       return;
     }
 
+    if (!this.buttons.length) {
+      if (key === "Enter") event.preventDefault();
+      return;
+    }
+    if (this.search.value && (key === "ArrowLeft" || key === "ArrowRight")) return;
     const index = this.activeIndex;
     let next = index;
-    const inGrid = index < basic.length;
+    const inGrid = index < this.gridSize;
     switch (key) {
       case "ArrowLeft":
         if (inGrid && index % columns > 0) next--;
@@ -224,16 +245,16 @@ export class ToolbarMenu {
         break;
       case "ArrowRight":
         if (inGrid && index % columns < columns - 1) next++;
-        else if (index === tableIndex) this.showTable(true);
+        else if (index === this.tableIndex) this.showTable(true);
         break;
       case "ArrowUp":
-        if (index >= columns && index <= basic.length) next = index === basic.length ? columns : index - columns;
-        else if (index > basic.length) next--;
+        if (index >= columns && index <= this.gridSize) next = index === this.gridSize ? this.gridSize - columns : index - columns;
+        else if (index > this.gridSize) next--;
         break;
       case "ArrowDown":
-        if (index < columns) next += columns;
-        else if (index < basic.length) next = basic.length;
-        else next = Math.min(tableIndex, index + 1);
+        if (inGrid && index < columns) next += columns;
+        else if (index < this.gridSize) next = this.gridSize;
+        else next = Math.min(this.buttons.length - 1, index + 1);
         break;
       case "Enter":
         event.preventDefault();

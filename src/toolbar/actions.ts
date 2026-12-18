@@ -1,25 +1,17 @@
 import { Text } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import type { App, TFile } from "obsidian";
-
-const linePrefixes = {
-  h1: "# ",
-  h2: "## ",
-  h3: "### ",
-  h4: "#### ",
-  ordered: "1. ",
-  bullet: "- ",
-  task: "- [ ] ",
-  quote: "> ",
-} as const;
+import { prefixes, convertLine } from "./block-format";
 
 const blocks = {
   code: ["```\n\n```", 4],
+  python: ["```python\n\n```", 10],
+  math: ["$$\n\n$$", 3],
   callout: ["> [!info]\n> ", 12],
   divider: ["---", 4],
 } as const;
 
-export type InsertAction = keyof typeof linePrefixes | keyof typeof blocks | "link";
+export type InsertAction = keyof typeof prefixes | keyof typeof blocks | "link";
 export type ToolbarAction = InsertAction | "images" | "files" | "table";
 
 export interface InsertTarget {
@@ -31,25 +23,10 @@ function lineText(text: string, slashOffset: number | null): string {
   return slashOffset === null ? text : text.slice(0, slashOffset) + text.slice(slashOffset + 1);
 }
 
-function replaceLine(view: EditorView, target: InsertTarget, action: keyof typeof linePrefixes): void {
+function replaceLine(view: EditorView, target: InsertTarget, action: keyof typeof prefixes): void {
   const line = view.state.doc.lineAt(target.position);
   const text = lineText(line.text, target.slash ? target.position - line.from : null);
-  let content = text.trimStart();
-  let indentation = text.slice(0, text.length - content.length);
-  let prefix: string = linePrefixes[action];
-  const marker = /^(#{1,6}(?:[ \t]+|$)|(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$)(?:\[([ xX])\](?:[ \t]+|$))?|>[ \t]*)/;
-
-  for (let match = content.match(marker); match; match = content.match(marker)) {
-    content = content.slice(match[0].length);
-    if (action === "task" && match[2]) prefix = `- [${match[2]}] `;
-    if (match[1].startsWith("#")) {
-      content = content.replace(/(?:^|[ \t]+)#+[ \t]*$/, "");
-      break;
-    }
-  }
-
-  if (action.startsWith("h") && !/^ {0,3}$/.test(indentation)) indentation = "";
-  const insert = indentation + prefix + content;
+  const insert = convertLine(text, action);
   view.dispatch({
     changes: { from: line.from, to: line.to, insert },
     selection: { anchor: line.from + insert.length },
@@ -95,7 +72,7 @@ function insertLink(view: EditorView, target: InsertTarget): void {
 
 export function applyAction(view: EditorView, target: InsertTarget, action: InsertAction): void {
   if (action === "link") insertLink(view, target);
-  else if (action in linePrefixes) replaceLine(view, target, action as keyof typeof linePrefixes);
+  else if (action in prefixes) replaceLine(view, target, action as keyof typeof prefixes);
   else {
     const [markdown, offset] = blocks[action as keyof typeof blocks];
     insertBlock(view, target, markdown, offset);

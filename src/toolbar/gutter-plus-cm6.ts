@@ -256,7 +256,13 @@ class GutterToolbar {
       this.document,
       target.slash ? null : this.plus,
       (action, table) => this.execute(action, table),
-      () => this.close(true),
+      eraseSlash => {
+        this.close(true);
+        if (eraseSlash && target.slash) {
+          this.view.dispatch({ changes: { from: target.position, to: target.position + 1 },
+            selection: { anchor: target.position }, userEvent: "delete.backward" });
+        }
+      },
     );
     this.menuState = { menu, target, note };
     if (anchor) menu.place(anchor, !target.slash);

@@ -1,12 +1,13 @@
 {
   "name": "feishu-lite-blocks",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "private": true,
   "description": "Feishu-inspired Markdown typography and an insertion toolbar for Obsidian.",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "npm run typecheck && node esbuild.config.mjs --production",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild tests/format.test.ts --bundle --platform=node --outfile=node_modules/.cache/feishu-format.test.cjs && node node_modules/.cache/feishu-format.test.cjs"
   },
   "devDependencies": {
     "@codemirror/state": "6.4.1",
