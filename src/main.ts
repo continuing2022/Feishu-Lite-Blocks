@@ -1,6 +1,7 @@
 import { MarkdownView, Plugin } from "obsidian";
 import { annotationExtension, editSelection, readingAnnotations } from "./annotations/integration";
 import { AnnotationUI } from "./annotations/popup";
+import { alignEditorLayers } from "./editor-layers";
 import { softBreakExtension } from "./line-break/soft-break-cm6";
 import { splitReadingParagraphs } from "./line-break/reading-paragraph";
 import { FeishuSettingTab, readSettings, type FeishuSettings } from "./settings";
@@ -32,6 +33,7 @@ export default class FeishuLiteBlocks extends Plugin {
     const annotations = new AnnotationUI(this.app);
     this.register(() => annotations.destroy());
     this.registerEditorExtension([
+      alignEditorLayers,
       softBreakExtension,
       toolbarExtension(this.app, () => this.settings),
       selectionToolbarExtension(this.app, view => editSelection(annotations, view)),

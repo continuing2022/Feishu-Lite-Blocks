@@ -896,8 +896,12 @@ input.feishu-command-search {
 }
 
 /* A single-sided scrollbar gutter would shift the visual center by half its width. */
-.feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] :is(.markdown-source-view .cm-scroller, .markdown-reading-view .markdown-preview-view) {
+.feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] :is(.markdown-source-view > .cm-editor > .cm-scroller, .markdown-reading-view .markdown-preview-view) {
   scrollbar-gutter: stable both-edges;
+}
+
+.feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] .markdown-source-view > .cm-editor > .cm-scroller > .cm-layer {
+  left: var(--feishu-layer-offset, 0px);
 }
 
 .feishu-lite-blocks button.feishu-toc-trigger,
