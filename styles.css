@@ -106,6 +106,12 @@
   font-weight: 400;
 }
 
+/* Minimal sizes lines containing inline HTML like iframes. Keep formatted text in the text column. */
+.feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line:has(> .cm-html-embed > :is(span, u, strong, em, s, code)) {
+  --container-iframe-width: var(--line-width);
+  --container-iframe-max-width: var(--max-width);
+}
+
 /* Standalone Markdown images */
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .image-embed {
   /* Obsidian also renders standalone images as block widgets outside .cm-line. */
