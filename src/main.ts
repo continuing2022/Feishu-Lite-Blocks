@@ -1,4 +1,6 @@
 import { MarkdownView, Plugin } from "obsidian";
+import { annotationExtension, editSelection, readingAnnotations } from "./annotations/integration";
+import { AnnotationUI } from "./annotations/popup";
 import { softBreakExtension } from "./line-break/soft-break-cm6";
 import { splitReadingParagraphs } from "./line-break/reading-paragraph";
 import { FeishuSettingTab, readSettings, type FeishuSettings } from "./settings";
@@ -27,10 +29,13 @@ export default class FeishuLiteBlocks extends Plugin {
       this.documents.delete(window.document);
     }));
 
+    const annotations = new AnnotationUI(this.app);
+    this.register(() => annotations.destroy());
     this.registerEditorExtension([
       softBreakExtension,
       toolbarExtension(this.app, () => this.settings),
-      selectionToolbarExtension(this.app),
+      selectionToolbarExtension(this.app, view => editSelection(annotations, view)),
+      annotationExtension(annotations),
       this.toc.extension(),
     ]);
     this.addCommand({
@@ -44,6 +49,7 @@ export default class FeishuLiteBlocks extends Plugin {
       },
     });
     this.registerMarkdownPostProcessor(splitReadingParagraphs);
+    this.registerMarkdownPostProcessor(readingAnnotations(this.app, annotations));
     this.addSettingTab(new FeishuSettingTab(this));
     this.app.workspace.onLayoutReady(() => this.rerenderReadingViews());
   }

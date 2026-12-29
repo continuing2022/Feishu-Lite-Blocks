@@ -33,7 +33,7 @@ function canFormat(view: EditorView) {
   return true;
 }
 
-export function selectionToolbarExtension(app: App) {
+export function selectionToolbarExtension(app: App, annotate?: (view: EditorView) => void) {
   const recent: { key: ColorKey; label: string; color: string }[] = [];
   function create(view: EditorView) {
     const doc = view.dom.ownerDocument;
@@ -160,6 +160,11 @@ export function selectionToolbarExtension(app: App) {
       if (canFormat(view)) editLink(app, view);
       else new Notice("请选择普通文本添加链接");
     }, "link");
+    if (annotate) button(dom, "添加或编辑注解", () => {
+      toggle(null);
+      if (canFormat(view)) annotate(view);
+      else new Notice("请选择普通文本添加注解");
+    }, "message-square-text");
     button(dom, "清除文字格式", () => apply(() => inlineTransaction(view.state, "clear")), "eraser");
     dom.append(panel);
 
@@ -184,10 +189,10 @@ export function selectionToolbarExtension(app: App) {
   }
 
   return [dismissed, showTooltip.compute(
-    ["selection", dismissed, editorLivePreviewField, EditorState.readOnly, EditorView.editable],
+    ["selection", dismissed, ...(annotate ? [editorLivePreviewField] : []), EditorState.readOnly, EditorView.editable],
     (state): Tooltip | null => {
       const range = state.selection.main;
-      if (range.empty || state.selection.ranges.length !== 1 || !isLivePreview(state) ||
+      if (range.empty || state.selection.ranges.length !== 1 || (annotate && !isLivePreview(state)) ||
           state.readOnly || !state.facet(EditorView.editable) || state.field(dismissed)) return null;
       return { pos: range.head, above: true, create };
     }),

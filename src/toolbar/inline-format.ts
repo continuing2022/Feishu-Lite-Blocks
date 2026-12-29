@@ -1,4 +1,5 @@
 import { EditorSelection, type EditorState, type TransactionSpec } from "@codemirror/state";
+import { anchors } from "../annotations/annotation";
 
 export type Mark = "bold" | "italic" | "underline" | "strike" | "code";
 export type ColorKey = "color" | "background";
@@ -45,6 +46,9 @@ export function linkTarget(state: EditorState) {
   const base = line.from + offset;
   let from = Math.max(range.from, base), to = Math.min(range.to, base + body.length);
   if (from >= to) return null;
+  // A link and an annotation would both need to handle clicks on this text.
+  if (line.text.includes("data-feishu-id=") &&
+      anchors(line.text, line.from).some(n => n.from < to && n.to > from)) return null;
   for (const match of line.text.matchAll(/!?\[([^\[\]]+)\]\(((?:[^()]|\([^()]*\))*)\)/g)) {
     const start = line.from + match.index!, end = start + match[0].length;
     if (start >= to || end <= from) continue;
@@ -203,8 +207,12 @@ export function inlineTransaction(state: EditorState, action: Mark | ColorKey | 
     const emphasis = part.runs.filter(r => r.style.bold || r.style.italic);
     const mixed = emphasis.some(r => r.style.bold !== emphasis[0].style.bold ||
       r.style.italic !== emphasis[0].style.italic);
+    // Markdown delimiters are literal inside Obsidian's inline HTML widgets.
+    const line = state.doc.lineAt(part.from);
+    const annotated = line.text.includes("data-feishu-id=") &&
+      anchors(line.text, line.from).some(n => n.from < part.to && n.to > part.from);
     for (const run of part.runs) {
-      transition(wrappers(run.style, mixed));
+      transition(wrappers(run.style, mixed || annotated));
       if (run.selected && first < 0) first = part.from + delta + insert.length;
       insert += run.text;
       if (run.selected) last = part.from + delta + insert.length;

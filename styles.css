@@ -8,6 +8,8 @@
   --feishu-button: #f2f3f5;
   --feishu-accent: #3370ff;
   --feishu-marker: #245bdb;
+  --feishu-question: #a46a00;
+  --feishu-understood: #168459;
   --feishu-accent-tint: #eaf0ff;
   --feishu-toc-active: #1456f0;
   --feishu-shadow: 0 6px 24px rgb(31 35 41 / 15%), 0 2px 6px rgb(31 35 41 / 8%);
@@ -21,12 +23,14 @@
   --feishu-border: #3b3e46;
   --feishu-button: #30333a;
   --feishu-marker: #82aaff;
+  --feishu-question: #f0bc62;
+  --feishu-understood: #5cd5a1;
   --feishu-accent-tint: #2c3d67;
   --feishu-toc-active: #6aa1ff;
   --feishu-shadow: 0 6px 24px rgb(0 0 0 / 42%), 0 2px 6px rgb(0 0 0 / 22%);
 }
 
-.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view) {
+.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view, .feishu-note-text) {
   --text-normal: var(--feishu-text);
   --font-text-size: 16px;
   --file-line-width: 960px;
@@ -98,7 +102,7 @@
   display: none;
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > .el-p > p {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-p > p {
   margin: 0;
   padding-bottom: var(--feishu-block-gap);
   font-size: var(--font-text-size);
@@ -155,44 +159,44 @@
   margin-inline: 0;
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h1 > h1, .is-live-preview .cm-content > .HyperMD-header-1) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h1 > h1, .is-live-preview .cm-content > .HyperMD-header-1) {
   --feishu-heading-top: 12px;
   --feishu-heading-size: var(--h1-size);
   --feishu-heading-height: var(--h1-line-height);
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h2 > h2, .is-live-preview .cm-content > .HyperMD-header-2) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h2 > h2, .is-live-preview .cm-content > .HyperMD-header-2) {
   --feishu-heading-top: 8px;
   --feishu-heading-size: var(--h2-size);
   --feishu-heading-height: var(--h2-line-height);
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h3 > h3, .is-live-preview .cm-content > .HyperMD-header-3) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h3 > h3, .is-live-preview .cm-content > .HyperMD-header-3) {
   --feishu-heading-top: 4px;
   --feishu-heading-size: var(--h3-size);
   --feishu-heading-height: var(--h3-line-height);
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h4 > h4, .is-live-preview .cm-content > .HyperMD-header-4) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h4 > h4, .is-live-preview .cm-content > .HyperMD-header-4) {
   --feishu-heading-top: 4px;
   --feishu-heading-size: var(--h4-size);
   --feishu-heading-height: var(--h4-line-height);
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h5 > h5, .is-live-preview .cm-content > .HyperMD-header-5) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h5 > h5, .is-live-preview .cm-content > .HyperMD-header-5) {
   --feishu-heading-top: 4px;
   --feishu-heading-size: var(--h5-size);
   --feishu-heading-height: var(--h5-line-height);
 }
 
-.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer > .el-h6 > h6, .is-live-preview .cm-content > .HyperMD-header-6) {
+.feishu-lite-blocks :is(:is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h6 > h6, .is-live-preview .cm-content > .HyperMD-header-6) {
   --feishu-heading-top: 4px;
   --feishu-heading-size: var(--h6-size);
   --feishu-heading-height: var(--h6-line-height);
 }
 
 .feishu-lite-blocks :is(
-  .markdown-reading-view .markdown-preview-sizer > :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6) > :is(h1, h2, h3, h4, h5, h6),
+  :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6) > :is(h1, h2, h3, h4, h5, h6),
   .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-header
 ) {
   margin-block: 0;
@@ -204,7 +208,7 @@
 }
 
 .feishu-lite-blocks :is(
-  .markdown-reading-view .markdown-preview-sizer > .el-h1.feishu-first-line > h1,
+  :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-h1.feishu-first-line > h1,
   .markdown-source-view.mod-cm6.is-live-preview .cm-content > .HyperMD-header-1.feishu-first-line
 ) {
   padding-top: 0;
@@ -227,42 +231,42 @@
   padding-bottom: 4px;
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-ol, .el-ul) {
   padding-bottom: var(--feishu-block-gap);
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) :is(ul, ol, li, li > p) {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-ol, .el-ul) :is(ul, ol, li, li > p) {
   margin-block: 0;
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-ol, .el-ul) li:has(+ li) {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-ol, .el-ul) li:has(+ li) {
   margin-bottom: 4px;
 }
 
-.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view) .list-bullet {
+.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view, .feishu-note-text) .list-bullet {
   --list-marker-color: var(--feishu-marker);
   --list-marker-color-collapsed: var(--feishu-marker);
 }
 
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-line :is(.cm-formatting-list-ol, .list-number),
-.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view) ol > li::marker {
+.feishu-lite-blocks :is(.markdown-source-view.mod-cm6.is-live-preview, .markdown-reading-view .markdown-preview-view, .feishu-note-text) ol > li::marker {
   color: var(--feishu-marker);
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-table, .el-blockquote, .el-pre:not(.mod-frontmatter), .el-div:has(> .callout)),
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-table, .el-blockquote, .el-pre:not(.mod-frontmatter), .el-div:has(> .callout)),
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-callout {
   padding-block: 4px var(--feishu-block-gap);
   margin-block: 0;
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > :is(.el-table, .el-blockquote, .el-pre, .el-div) > :is(table, blockquote, pre:not(.frontmatter), .callout),
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > :is(.el-table, .el-blockquote, .el-pre, .el-div) > :is(table, blockquote, pre:not(.frontmatter), .callout),
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-callout .callout {
   margin-block: 0;
 }
 
 /* Markdown tables */
 .feishu-lite-blocks :is(
-  .markdown-reading-view .markdown-preview-sizer > .el-table:has(> table),
+  :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-table:has(> table),
   .markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-table-widget:not(.is-loading)
 ) {
   --feishu-table-min-width: 38rem;
@@ -272,7 +276,7 @@
   --container-table-margin: calc(max((100% - var(--line-width)) / 2, (100% - var(--max-width)) / 2) - var(--table-drag-space));
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > .el-table:has(> table) {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-table:has(> table) {
   overflow-x: auto;
 }
 
@@ -282,12 +286,12 @@
 }
 
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-table-widget > .table-wrapper,
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > .el-table > table {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-table > table {
   min-width: min(100%, var(--feishu-table-min-width));
 }
 
 .feishu-lite-blocks :is(
-  .markdown-reading-view .markdown-preview-sizer > .el-table > table,
+  :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-table > table,
   .markdown-source-view.mod-cm6.is-live-preview .cm-table-widget > .table-wrapper > table
 ) {
   --feishu-table-cell-padding: 8px 10px;
@@ -315,13 +319,13 @@
   width: var(--table-width);
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer > .el-table > table :is(th, td),
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) > .el-table > table :is(th, td),
 .feishu-lite-blocks .markdown-source-view.mod-cm6.is-live-preview .cm-table-widget :is(th, td) > .table-cell-wrapper {
   padding: var(--feishu-table-cell-padding);
   line-height: var(--table-line-height);
 }
 
-.feishu-lite-blocks .markdown-reading-view .markdown-preview-sizer pre:not(.frontmatter) {
+.feishu-lite-blocks :is(.markdown-reading-view .markdown-preview-sizer, .feishu-note-text) pre:not(.frontmatter) {
   border: 1px solid var(--feishu-border);
 }
 
@@ -567,7 +571,7 @@ input.feishu-command-search {
   display: flex;
   flex-wrap: wrap;
   width: max-content;
-  max-width: min(390px, calc(100vw - 24px));
+  max-width: min(430px, calc(100vw - 24px));
   box-sizing: border-box;
   font-family: var(--font-interface);
   align-items: center;
@@ -679,6 +683,198 @@ input.feishu-command-search {
   color: var(--feishu-accent);
   background: var(--feishu-accent-tint);
 }
+
+/* Inline annotations */
+.feishu-lite-blocks .is-live-preview .cm-line:not(:is(
+  .HyperMD-codeblock, .HyperMD-table-row, .HyperMD-frontmatter, .HyperMD-math, .HyperMD-comment
+)):has(.cm-hmd-html-begin) .feishu-note-syntax {
+  display: none;
+}
+
+.feishu-lite-blocks :is([data-feishu-state="question"], .feishu-note-state[data-state="question"]) {
+  --feishu-note-color: var(--feishu-question);
+}
+
+.feishu-lite-blocks :is([data-feishu-state="note"], .feishu-note-state[data-state="note"]) {
+  --feishu-note-color: var(--feishu-marker);
+}
+
+.feishu-lite-blocks :is([data-feishu-state="understood"], .feishu-note-state[data-state="understood"]) {
+  --feishu-note-color: var(--feishu-understood);
+}
+
+.feishu-lite-blocks :is(.markdown-source-view.is-live-preview, .markdown-reading-view) span[data-feishu-id][data-feishu-note] {
+  text-decoration: underline dashed var(--feishu-note-color) 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.feishu-lite-blocks span[data-feishu-id].feishu-note-open {
+  background-color: color-mix(in srgb, var(--feishu-note-color) 14%, transparent);
+}
+
+.feishu-note-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.feishu-note-quote {
+  max-height: 20vh;
+  overflow: auto;
+  border-inline-start: 3px solid var(--feishu-border);
+  padding-inline-start: 12px;
+  color: var(--feishu-muted);
+  overflow-wrap: anywhere;
+}
+
+.feishu-note-editor,
+.feishu-note-preview {
+  height: clamp(150px, 40vh, 400px);
+  border: 1px solid var(--feishu-border);
+  border-radius: 6px;
+  color: var(--feishu-text);
+  background: var(--feishu-surface);
+}
+
+.feishu-note-editor:focus-within {
+  border-color: var(--feishu-accent);
+}
+
+.feishu-note-editor .cm-editor {
+  height: 100%;
+  outline: none;
+}
+
+.feishu-note-editor .cm-scroller {
+  padding: 8px;
+  font: 16px/var(--feishu-line-height, 1.6) var(--font-text);
+  overscroll-behavior: contain;
+}
+
+.feishu-note-editor .cm-line {
+  padding-bottom: var(--feishu-paragraph-spacing);
+}
+
+.feishu-note-form .feishu-note-preview {
+  padding: 12px;
+}
+
+.feishu-note-form .feishu-note-actions {
+  flex-wrap: wrap;
+}
+
+.feishu-note-card {
+  position: fixed;
+  z-index: var(--layer-popover, 30);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(370px, calc(100vw - 20px));
+  max-height: min(600px, calc(100vh - 20px));
+  padding: 12px 16px 8px;
+  border: 1px solid var(--feishu-border);
+  border-radius: 10px;
+  background: var(--feishu-surface);
+  color: var(--feishu-text);
+  box-shadow: var(--feishu-shadow);
+  font: 14px/1.65 var(--font-interface);
+}
+
+.feishu-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feishu-note-actions select.feishu-note-state {
+  flex: none;
+  margin-inline-end: auto;
+  color: var(--feishu-note-color);
+  background-color: color-mix(in srgb, var(--feishu-note-color) 9%, var(--feishu-surface));
+  box-shadow: none;
+  border: none;
+  font-size: 13px;
+}
+
+.feishu-note-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-inline: 4px;
+  font-weight: 500;
+}
+
+.feishu-note-card.is-wide {
+  width: min(540px, calc(100vw - 20px));
+}
+
+.feishu-note-card .feishu-note-actions {
+  flex: none;
+}
+
+.feishu-note-text {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-family: var(--font-text);
+}
+
+.feishu-note-card .feishu-note-text {
+  min-height: 0;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--feishu-border);
+  margin-bottom: 6px;
+}
+
+.feishu-note-text .feishu-note-gap {
+  display: block;
+  height: var(--feishu-block-gap);
+}
+
+.feishu-note-text > .el-p > p {
+  white-space: pre-wrap;
+}
+
+.feishu-note-text pre {
+  overflow-x: auto;
+}
+
+.feishu-note-text ul > li::marker {
+  color: var(--feishu-marker);
+}
+
+.feishu-note-text > .el-table > table {
+  width: 100%;
+  overflow-wrap: normal;
+}
+
+.feishu-note-text > .el-table th {
+  background: var(--table-header-background);
+}
+
+.feishu-note-card .feishu-note-actions button {
+  gap: 5px;
+  border: none;
+  padding: 5px 7px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--feishu-muted);
+}
+
+.feishu-note-card .feishu-note-actions button:hover {
+  background: var(--feishu-button);
+  color: var(--feishu-marker);
+}
+
+.feishu-note-card button svg { width: 16px; height: 16px; }
+.feishu-note-card button[aria-label="复制注解"] { margin-inline-end: auto; }
+.feishu-note-card button.is-confirming { color: var(--text-error); }
 
 /* Document table of contents */
 .feishu-lite-blocks .workspace-leaf-content[data-type="markdown"] > .view-content.feishu-toc-host {
